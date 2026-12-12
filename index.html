@@ -46,6 +46,14 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,520px);box-shadow
  </div>
  <button id="signOut" type="button" style="display:none;margin-top:8px;padding:7px 10px;font-size:12px">Выйти из аккаунта</button>
 </section>
+<section class="panel" id="cloudPanel" style="margin-bottom:14px">
+ <div id="cloudStatus" style="font-size:13px;color:#666;margin-bottom:8px">Облачная синхронизация: войди по электронной почте</div>
+ <div id="authControls" style="display:grid;grid-template-columns:1fr auto;gap:8px">
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Твоя электронная почта" style="min-width:0">
+  <button id="authButton" type="button">Войти</button>
+ </div>
+ <button id="signOut" type="button" style="display:none;margin-top:8px;padding:7px 10px;font-size:12px">Выйти из аккаунта</button>
+</section>
 <section class="stats"><div><b id="active">0</b><small>Активных</small></div><div><b id="todayCount">0</b><small>На сегодня</small></div><div><b id="done">0</b><small>Выполнено</small></div></section>
 <form id="form">
  <div class="fields">
