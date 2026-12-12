@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>МОЙ ПОМОЩНИК</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ee;color:#191919;font-family:system-ui,-apple-system,sans-serif}
+header{background:#111;color:#d8b96e;padding:20px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:19px;letter-spacing:.5px}header span{font-size:12px;color:#ddd}
+main{max-width:680px;margin:auto;padding:18px}h1{font-size:29px;margin:12px 0 18px}
+.stats{display:flex;gap:10px;margin-bottom:16px}.stats div{background:white;padding:14px;border-radius:14px;flex:1;box-shadow:0 2px 8px #0000000b}
+.stats b,.stats small{display:block}.stats b{font-size:25px}.stats small{color:#777}
+form{display:grid;gap:9px;background:white;padding:14px;border-radius:16px}
+input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #ddd;background:white}
+form button{background:#171717;color:white;border:0;font-weight:600}
+nav{display:flex;gap:7px;overflow:auto;margin:16px 0}nav button{white-space:nowrap;padding:9px 13px}
+nav button.active{background:#171717;color:white}
+.task{display:flex;gap:10px;align-items:center;background:white;padding:13px;border-radius:13px;margin:8px 0}
+.task input{width:20px;height:20px}.task span{flex:1;overflow-wrap:anywhere}.task .done{text-decoration:line-through;color:#888}
+.task button{padding:5px 11px;color:#8b2525}.empty{color:#777;padding:18px;text-align:center}
+.note{font-size:12px;color:#777;margin-top:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><b>МОЙ ПОМОЩНИК</b><span>Личный ежедневник</span></header>
+<main>
+<h1>Мой день</h1>
+<section class="stats"><div><b id="active">0</b><small>Активных</small></div><div><b id="done">0</b><small>Выполнено</small></div></section>
+<form id="form"><input id="task" placeholder="Новое поручение..." required><select id="when"><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="later">Позже</option></select><button>Добавить поручение</button></form>
+<nav><button data-filter="today" class="active">Сегодня</button><button data-filter="tomorrow">Завтра</button><button data-filter="later">Позже</button><button data-filter="all">Все</button></nav>
+<div id="list"></div>
+<p class="note">Данные сохраняются в памяти этого браузера на этом устройстве. Для переноса на другое устройство понадобится резервная копия или облачная синхронизация.</p>
+</main>
+<script>
+const KEY='moy_pomoshnik_tasks_v1';
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){tasks=[]}
+let filter='today';
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));draw()}
+function draw(){
+ document.getElementById('active').textContent=tasks.filter(t=>!t.done).length;
+ document.getElementById('done').textContent=tasks.filter(t=>t.done).length;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ const list=document.getElementById('list');list.replaceChildren();
+ const shown=tasks.filter(t=>filter==='all'||t.when===filter);
+ if(!shown.length){const p=document.createElement('div');p.className='empty';p.textContent='Поручений пока нет';list.append(p);return}
+ shown.forEach(t=>{
+  const row=document.createElement('div');row.className='task';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','Отметить выполнение');
+  cb.addEventListener('change',()=>{t.done=cb.checked;save()});
+  const label=document.createElement('span');label.textContent=t.text;label.className=t.done?'done':'';
+  const del=document.createElement('button');del.textContent='Удалить';del.addEventListener('click',()=>{tasks=tasks.filter(x=>x.id!==t.id);save()});
+  row.append(cb,label,del);list.append(row);
+ });
+}
+document.getElementById('form').addEventListener('submit',e=>{
+ e.preventDefault();const input=document.getElementById('task');const value=input.value.trim();if(!value)return;
+ tasks.push({id:String(Date.now())+Math.random().toString(16).slice(2),text:value,when:document.getElementById('when').value,done:false});
+ input.value='';save();
+});
+document.querySelector('nav').addEventListener('click',e=>{const f=e.target.dataset.filter;if(f){filter=f;draw()}});
+draw();
+</script>
+</body>
+</html>
