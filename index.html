@@ -140,11 +140,25 @@ async function syncCloud(){
   localStorage.setItem(KEY,JSON.stringify(tasks));draw();cloudStatus('Облако подключено · синхронизировано');
  }catch(e){console.error(e);cloudStatus('Ошибка синхронизации: '+(e.message||'проверь подключение'));}finally{syncing=false;}
 }
+let authNextAllowedAt=0, authCooldownTimer=null;
+function startAuthCooldown(seconds){
+ const button=el('authButton');authNextAllowedAt=Date.now()+seconds*1000;
+ button.disabled=true;
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((authNextAllowedAt-Date.now())/1000));
+  if(left){button.textContent='Подождите '+left+' с';}
+  else{button.disabled=false;button.textContent='Войти';clearInterval(authCooldownTimer);authCooldownTimer=null;}
+ };
+ tick();if(authCooldownTimer)clearInterval(authCooldownTimer);authCooldownTimer=setInterval(tick,1000);
+}
 el('authButton').addEventListener('click',async()=>{
  const email=el('authEmail').value.trim();if(!email){cloudStatus('Введи электронную почту.');return;}
+ if(Date.now()<authNextAllowedAt)return;
+ const button=el('authButton');button.disabled=true;
  cloudStatus('Отправляю ссылку для входа…');
  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
- cloudStatus(error?'Ошибка отправки: '+error.message:'Письмо отправлено. Открой ссылку из письма на этом устройстве.');
+ if(error){cloudStatus('Почтовый лимит Supabase: '+error.message+'. Не нажимай повторно, пока не истечёт пауза.');startAuthCooldown(60);}
+ else{cloudStatus('Письмо отправлено. Открой ссылку из письма на этом устройстве.');startAuthCooldown(60);}
 });
 el('signOut').addEventListener('click',async()=>{await supabase.auth.signOut()});
 async function applySession(session){
