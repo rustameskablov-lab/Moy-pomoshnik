@@ -38,6 +38,14 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,520px);box-shadow
 <header><b>МОЙ ПОМОЩНИК</b><span>Личный ежедневник</span></header>
 <main>
 <h1>Мой день</h1>
+<section class="panel" id="cloudPanel" style="margin-bottom:14px">
+ <div id="cloudStatus" style="font-size:13px;color:#666;margin-bottom:8px">Облачная синхронизация не подключена</div>
+ <div id="authControls" style="display:grid;grid-template-columns:1fr auto;gap:8px">
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Твоя электронная почта" style="min-width:0">
+  <button id="authButton" type="button">Подключить</button>
+ </div>
+ <button id="signOut" type="button" style="display:none;margin-top:8px;padding:7px 10px;font-size:12px">Выйти из аккаунта</button>
+</section>
 <section class="stats"><div><b id="active">0</b><small>Активных</small></div><div><b id="todayCount">0</b><small>На сегодня</small></div><div><b id="done">0</b><small>Выполнено</small></div></section>
 <form id="form">
  <div class="fields">
@@ -73,11 +81,11 @@ let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isA
 tasks=tasks.map(t=>({...t,date:t.date||(t.when==='today'?today():t.when==='tomorrow'?shift(1):''),time:t.time||'',priority:t.priority||'medium',done:!!t.done}));
 let filter='today', editingId=null;
 const el=id=>document.getElementById(id);
-function persist(){localStorage.setItem(KEY,JSON.stringify(tasks));draw()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(tasks));draw();if(cloudUser)syncCloud()}
 function dateLabel(value){if(!value)return 'Без даты';if(value===today())return 'Сегодня';if(value===shift(1))return 'Завтра';return new Date(value+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
-function visible(t){if(filter==='done')return t.done;if(filter==='all')return true;if(t.done)return false;if(filter==='today')return t.date===today();if(filter==='tomorrow')return t.date===shift(1);if(filter==='week')return !!t.date&&t.date>=today()&&t.date<=shift(7);if(filter==='later')return !t.date;return true}
+function visible(t){if(t.deleted)return false;if(filter==='done')return t.done;if(filter==='all')return true;if(t.done)return false;if(filter==='today')return t.date===today();if(filter==='tomorrow')return t.date===shift(1);if(filter==='week')return !!t.date&&t.date>=today()&&t.date<=shift(7);if(filter==='later')return !t.date;return true}
 function draw(){
- const active=tasks.filter(t=>!t.done);el('active').textContent=active.length;el('todayCount').textContent=active.filter(t=>t.date===today()).length;el('done').textContent=tasks.filter(t=>t.done).length;
+ const active=tasks.filter(t=>!t.done&&!t.deleted);el('active').textContent=active.length;el('todayCount').textContent=active.filter(t=>t.date===today()).length;el('done').textContent=tasks.filter(t=>t.done&&!t.deleted).length;
  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  const q=el('search').value.trim().toLowerCase();const list=el('list');list.replaceChildren();
  const shown=tasks.filter(t=>visible(t)&&(!q||t.text.toLowerCase().includes(q))).sort((a,b)=>(a.done-b.done)||(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99')||({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority]));
@@ -94,7 +102,7 @@ function draw(){
   meta.append(dt,pr);card.append(meta);
   const actions=document.createElement('div');actions.className='actions';
   const edit=document.createElement('button');edit.textContent='Изменить';edit.addEventListener('click',()=>openEditor(t));
-  const del=document.createElement('button');del.textContent='Удалить';del.className='delete';del.addEventListener('click',()=>{if(confirm('Удалить это поручение?')){tasks=tasks.filter(x=>x.id!==t.id);persist()}});
+  const del=document.createElement('button');del.textContent='Удалить';del.className='delete';del.addEventListener('click',()=>{if(confirm('Удалить это поручение?')){t.deleted=true;persist()}});
   actions.append(edit,del);card.append(actions);list.append(card);
  });
 }
