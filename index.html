@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
+<meta name="description" content="Личный ежедневник и список поручений.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>МОЙ ПОМОЩНИК</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f2ee;color:#191919;font-family:system-ui,-apple-system,sans-serif}
@@ -61,6 +65,7 @@ document.getElementById('form').addEventListener('submit',e=>{
 });
 document.querySelector('nav').addEventListener('click',e=>{const f=e.target.dataset.filter;if(f){filter=f;draw()}});
 draw();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
 </script>
 </body>
 </html>
