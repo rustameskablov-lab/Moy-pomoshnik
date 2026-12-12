@@ -81,7 +81,8 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,520px);box-shadow
  </div>
  <div class="dialogactions"><button id="cancelEdit">Отмена</button><button class="primary" id="saveEdit">Сохранить</button></div>
 </dialog>
-<script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const KEY='moy_pomoshnik_tasks_v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const shift=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -124,6 +125,47 @@ el('export').addEventListener('click',()=>{const data=JSON.stringify({app:'МО�
 el('importBtn').addEventListener('click',()=>el('importFile').click());
 el('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.tasks;if(!Array.isArray(incoming))throw new Error('bad');if(!confirm('Импортировать '+incoming.length+' поручений? Существующие поручения будут сохранены, совпадающие ID заменятся.'))return;const map=new Map(tasks.map(t=>[t.id,t]));incoming.forEach((t,i)=>{if(t&&typeof t.text==='string'){const id=t.id||('import-'+Date.now()+'-'+i);map.set(id,{id,text:t.text,date:t.date||'',time:t.time||'',priority:t.priority||'medium',done:!!t.done})}});tasks=[...map.values()];persist();alert('Импорт завершён.')}catch(err){alert('Не удалось прочитать резервную копию.')}finally{e.target.value=''}});
 el('date').value=today();draw();
+
+const supabase=createClient('https://bttzhdkjwzfopiigvbgm.supabase.co','sb_publishable_c-BM-RnR8f2CtcESXwKf7g_L4qrsywt');
+let cloudUser=null, syncing=false;
+const cloudStatus=s=>{const n=el('cloudStatus');if(n)n.textContent=s};
+const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s||'');
+async function syncCloud(){
+ if(!cloudUser||syncing)return;syncing=true;cloudStatus('Синхронизация…');
+ try{
+  tasks.forEach(t=>{if(!isUuid(t.id))t.id=crypto.randomUUID();if(!t.updatedAt)t.updatedAt=new Date().toISOString()});
+  const {data:remote,error}=await supabase.from('tasks').select('*').order('created_at',{ascending:true});
+  if(error)throw error;
+  const byId=new Map(tasks.map(t=>[t.id,t]));
+  for(const r of (remote||[])){
+   const local=byId.get(r.id);
+   if(!local)byId.set(r.id,{id:r.id,text:r.title,date:r.due_date||'',time:(r.due_time||'').slice(0,5),priority:r.priority||'medium',done:!!r.is_done,deleted:!!r.is_deleted,updatedAt:r.updated_at});
+   else if(Date.parse(r.updated_at||0)>Date.parse(local.updatedAt||0))Object.assign(local,{text:r.title,date:r.due_date||'',time:(r.due_time||'').slice(0,5),priority:r.priority||'medium',done:!!r.is_done,deleted:!!r.is_deleted,updatedAt:r.updated_at});
+  }
+  tasks=[...byId.values()];
+  const payload=tasks.map(t=>({id:t.id,user_id:cloudUser.id,title:t.text,due_date:t.date||null,due_time:t.time||null,priority:t.priority||'medium',is_done:!!t.done,is_deleted:!!t.deleted,completed_at:t.done?(t.completedAt||new Date().toISOString()):null,source:'app',updated_at:t.updatedAt||new Date().toISOString()}));
+  if(payload.length){const {error:upsertError}=await supabase.from('tasks').upsert(payload,{onConflict:'id'});if(upsertError)throw upsertError;}
+  localStorage.setItem(KEY,JSON.stringify(tasks));draw();cloudStatus('Облако подключено · синхронизировано');
+ }catch(e){console.error(e);cloudStatus('Ошибка синхронизации: '+(e.message||'проверь подключение'));}finally{syncing=false;}
+}
+el('authButton').addEventListener('click',async()=>{
+ const email=el('authEmail').value.trim();if(!email){cloudStatus('Введи электронную почту.');return;}
+ cloudStatus('Отправляю ссылку для входа…');
+ const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+ cloudStatus(error?'Ошибка отправки: '+error.message:'Письмо отправлено. Открой ссылку из письма на этом устройстве.');
+});
+el('signOut').addEventListener('click',async()=>{await supabase.auth.signOut()});
+async function applySession(session){
+ cloudUser=session?.user||null;
+ el('authControls').style.display=cloudUser?'none':'grid';
+ el('signOut').style.display=cloudUser?'inline-block':'none';
+ if(cloudUser){cloudStatus('Вход выполнен: '+cloudUser.email);await syncCloud()}else cloudStatus('Облачная синхронизация: войди по электронной почте');
+}
+window.addEventListener('tasks-updated',()=>{if(cloudUser)syncCloud()});
+const {data:{session}}=await supabase.auth.getSession();
+await applySession(session);
+supabase.auth.onAuthStateChange((_event,newSession)=>{setTimeout(()=>applySession(newSession),0)});
+
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body>
