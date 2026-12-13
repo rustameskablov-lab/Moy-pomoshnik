@@ -39,7 +39,53 @@ $("login").onclick=()=>auth("login");$("signup").onclick=()=>auth("signup");$("l
 $("forgot").onclick=async()=>{const email=$("email").value.trim();if(!email){say("Сначала введи электронную почту",true);return}const r=await api("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",body:JSON.stringify({email})});say(r.error?"Не удалось отправить письмо: "+r.error.message:"Если адрес зарегистрирован, письмо отправлено. Проверь почту и спам.",!!r.error)};
 $("saveNewPassword").onclick=async()=>{const p=$("newPassword").value;if(p.length<8){say("Пароль должен содержать не менее 8 символов",true);return}const r=await api("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:p})});if(r.error){say(r.error.message,true);return}session=null;localStorage.removeItem(AUTHSTORE);$("passwordReset").classList.add("hidden");history.replaceState(null,"",location.pathname);say("Пароль изменён. Войди с новым паролем.")};
 (function(){const p=new URLSearchParams(location.hash.slice(1));if(p.get("type")==="recovery"&&p.get("access_token")){session={access_token:p.get("access_token"),refresh_token:p.get("refresh_token")||null};localStorage.setItem(AUTHSTORE,JSON.stringify(session));$("passwordReset").classList.remove("hidden");openModal("profileModal");say("Ссылка подтверждена. Придумай новый пароль.")}})();
-$("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="Голосовой ввод не поддерживается этим браузером. Используй клавиатуру телефона.";return}const rec=new SR();rec.lang="ru-RU";rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>{$("voiceBtn").classList.add("listening");$("voiceStatus").textContent="Слушаю… Говори поручение."};rec.onresult=e=>{$("taskTitle").value=( $("taskTitle").value+" "+e.results[0][0].transcript).trim();$("voiceStatus").textContent="Текст распознан. Проверь и сохрани."};rec.onerror=e=>{$("voiceStatus").textContent="Не удалось распознать речь: "+e.error};rec.onend=()=>$("voiceBtn").classList.remove("listening");rec.start()};
+let activeRecognition=null,voiceFinalText="";
+function setVoiceStatus(s){$("voiceStatus").textContent=s}
+function stopVoice(){if(activeRecognition){try{activeRecognition.stop()}catch{};}}
+$("voiceBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setVoiceStatus("Голосовой ввод не поддерживается. Используй микрофон Gboard или введи текст.");return}
+ if(activeRecognition){stopVoice();return}
+ voiceFinalText=$("voiceText").value.trim();
+ const rec=new SR();activeRecognition=rec;rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=()=>{$("voiceBtn").classList.add("listening");$("voiceBtn").textContent="■";setVoiceStatus("Слушаю непрерывно. Нажми ■, когда закончишь.");};
+ rec.onresult=e=>{
+  let interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const part=e.results[i][0].transcript;
+   if(e.results[i].isFinal)voiceFinalText+=(voiceFinalText?" ":"")+part;
+   else interim+=part;
+  }
+  $("voiceText").value=(voiceFinalText+(interim?" "+interim:"")).trim();
+  setVoiceStatus(interim?"Распознаю…":"Фраза записана. Можно продолжать говорить.");
+ };
+ rec.onerror=e=>{setVoiceStatus("Ошибка распознавания: "+e.error+". Уже распознанный текст сохранён.");};
+ rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;$("voiceBtn").classList.remove("listening");$("voiceBtn").textContent="🎙";voiceFinalText=$("voiceText").value.trim();if(voiceFinalText)setVoiceStatus("Диктовка остановлена. Проверь текст и нажми «Разобрать рассказ».");};
+ try{rec.start()}catch(e){activeRecognition=null;setVoiceStatus("Не удалось включить микрофон: "+e.message)}
+};
+$("voiceText").addEventListener("input",()=>{voiceFinalText=$("voiceText").value});
+function splitNarrative(raw){
+ let s=raw.replace(/\s+/g," ").trim();
+ s=s.replace(/\s+(?=(?:потом|затем|дальше|после этого|ещ[её] нужно|ещ[её] надо|также нужно|также надо|не забудь|отдельно нужно)\b)/gi,". ");
+ return s.split(/[.!?;]+/).map(x=>x.trim().replace(/^(?:и\s+)?(?:потом|затем|дальше|после этого|ещ[её] нужно|ещ[её] надо|также нужно|также надо|не забудь|отдельно нужно)\s*/i,"").trim()).filter(x=>x.length>=4);
+}
+function parseTaskTime(s){
+ let m=s.match(/\b(?:в|к|на)\s+(\d{1,2})(?:[:.](\d{2}))\b/i);
+ if(!m)m=s.match(/\b(?:в|к)\s+(\d{1,2})\s*(?:час(?:а|ов)?)\s*(?:(\d{1,2})\s*мин(?:уты|ут)?)?/i);
+ if(!m)return null;const hh=Number(m[1]),mm=Number(m[2]||0);return hh<24&&mm<60?String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"):null;
+}
+$("saveNarrativeBtn").onclick=async()=>{
+ stopVoice();
+ const raw=$("voiceText").value.trim();if(!raw){setVoiceStatus("Сначала надиктуй или вставь рассказ.");return}
+ const parts=splitNarrative(raw);
+ if(!parts.length){setVoiceStatus("Не удалось выделить поручения. Попробуй разделить их паузами или точками.");return}
+ const preview=parts.map((p,i)=>{const d=parseNaturalDate(p),t=parseTaskTime(p);return (i+1)+". "+p+(d?" — "+fmtDate(d):"")+(t?", "+t:"")}).join("\n");
+ if(!confirm("Найдено поручений: "+parts.length+". Проверь список:\n\n"+preview+"\n\nСохранить отдельными задачами?"))return;
+ const created=parts.map(p=>({id:uid(),title:p.slice(0,300),due_date:parseNaturalDate(p),due_time:parseTaskTime(p),priority:/срочно|сегодня|обязательно|важно/i.test(p)?"high":"medium",is_done:false}));
+ for(const task of created)await saveTask(task);
+ $("voiceText").value="";voiceFinalText="";setVoiceStatus("Сохранено отдельных поручений: "+created.length+". Даты и время проверь в списке.");
+ closeModal("taskModal");go("today");
+};
 function startReminderWatcher(){if(!("Notification"in window)||Notification.permission!=="granted"||window.__moyReminderTimer)return;window.__moyReminderTimer=setInterval(()=>{const now=new Date(),key=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+" "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");tasks.filter(t=>!t.is_done&&t.due_date===today()&&t.due_time===key.slice(11)).forEach(t=>{const k="moy_notified_"+t.id+"_"+key;if(!sessionStorage.getItem(k)){new Notification("МОЙ ПОМОЩНИК",{body:t.title,icon:"./icon.svg"});sessionStorage.setItem(k,"1")}})},20000)}
 $("notifyBtn").onclick=async()=>{if(!("Notification"in window)){say("Уведомления не поддерживаются этим браузером",true);return}const p=await Notification.requestPermission();if(p==="granted")startReminderWatcher();say(p==="granted"?"Уведомления включены. Напоминания работают, пока приложение открыто.":"Разрешение на уведомления не предоставлено.",p!=="granted")};if("Notification"in window&&Notification.permission==="granted")startReminderWatcher();
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden")});$("installBtn").onclick=async()=>{if(!deferredInstall){say("В Chrome открой меню ⋮ и выбери «Установить приложение» или «Добавить на главный экран».");return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").classList.add("hidden")};window.addEventListener("appinstalled",()=>$("installBtn").classList.add("hidden"));
