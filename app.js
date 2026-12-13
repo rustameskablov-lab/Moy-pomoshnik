@@ -10,7 +10,7 @@ const seed=[
 {title:"Отправить документы МИБ в ChatGPT для анализа и подготовки юридической стратегии",due_date:null,due_time:null,priority:"high",is_done:false}
 ];
 let tasks=read(),user=null,filter="today",busy=false;
-function read(){try{let x=JSON.parse(localStorage.getItem(STORE));return Array.isArray(x)?x:seed.map(t=>({...t,id:crypto.randomUUID()}))}catch{return seed.map(t=>({...t,id:crypto.randomUUID()}))}}
+function read(){try{let x=JSON.parse(localStorage.getItem(STORE));if(Array.isArray(x))return x;let old=JSON.parse(localStorage.getItem("moy_pomoshnik_tasks_v1"));if(Array.isArray(old))return old.map(t=>({id:typeof t.id==="string"&&t.id.length>20?t.id:crypto.randomUUID(),title:t.title||t.text||"",due_date:t.due_date||((t.when&&t.when!=="later")?t.when:null),due_time:t.due_time||t.time||null,priority:t.priority==="Высокий"?"high":t.priority==="Низкий"?"low":t.priority||"medium",is_done:t.is_done===true||t.status==="done"}));return seed.map(t=>({...t,id:crypto.randomUUID()}))}catch{return seed.map(t=>({...t,id:crypto.randomUUID()}))}}
 function saveLocal(){localStorage.setItem(STORE,JSON.stringify(tasks));draw()}
 function say(s,bad=false){let e=document.getElementById("message");e.textContent=s;e.style.color=bad?"#a33":"#52745a"}
 function prLabel(p){return p==="high"?"Высокий":p==="low"?"Низкий":"Обычный"}
