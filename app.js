@@ -1,9 +1,9 @@
-const URL="https://bttzhdkjwzfopiigvbgm.supabase.co",KEY="sb_publishable-c-BM-RnR8f2CtcESXwKf7g_L4qrsywt",STORE="moy_pomoshnik_tasks_v2";
+const SUPABASE_URL="https://bttzhdkjwzfopiigvbgm.supabase.co",KEY="sb_publishable-c-BM-RnR8f2CtcESXwKf7g_L4qrsywt",STORE="moy_pomoshnik_tasks_v2";
 const AUTHSTORE="moy_pomoshnik_auth_v1";
 let session=null;
 try{session=JSON.parse(localStorage.getItem(AUTHSTORE)||"null")}catch{}
 const headers=()=>({apikey:KEY,Authorization:"Bearer "+(session&&session.access_token||KEY),"Content-Type":"application/json"});
-async function api(path,opts={}){let r=await fetch(URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});let t=await r.text(),data=null;try{data=t?JSON.parse(t):null}catch{data=t}if(!r.ok)return{data:null,error:{message:data&&data.msg||data&&data.message||data&&data.error_description||String(t||r.status)}};return{data,error:null}}
+async function api(path,opts={}){let r=await fetch(SUPABASE_URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});let t=await r.text(),data=null;try{data=t?JSON.parse(t):null}catch{data=t}if(!r.ok)return{data:null,error:{message:data&&data.msg||data&&data.message||data&&data.error_description||String(t||r.status)}};return{data,error:null}}
 const db={
 auth:{
 async getSession(){return{data:{session}}},
