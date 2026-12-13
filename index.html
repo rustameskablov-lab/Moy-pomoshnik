@@ -32,7 +32,9 @@
 </div>
 <div class="modal-backdrop hidden" id="taskModal"><form class="modal-card" id="taskForm">
  <div class="modal-head"><div><p class="eyebrow">НОВОЕ ДЕЛО</p><h2>Добавить поручение</h2></div><button type="button" class="close-btn" data-close="taskModal">×</button></div>
- <label class="field-label" for="taskTitle">Что нужно сделать?</label><div class="title-input-wrap"><input id="taskTitle" maxlength="300" placeholder="Например: позвонить клиенту..." required><button type="button" id="voiceBtn" class="voice-btn" aria-label="Надиктовать поручение">🎙</button></div><p id="voiceStatus" class="hint">Можно напечатать или надиктовать. Дату можно назвать в тексте: «в понедельник», «завтра».</p>
+ <label class="field-label" for="taskTitle">Что нужно сделать?</label><div class="title-input-wrap"><input id="taskTitle" maxlength="300" placeholder="Например: позвонить клиенту..." required><button type="button" id="voiceBtn" class="voice-btn" aria-label="Надиктовать поручение">🎙</button></div><p id="voiceStatus" class="hint">Для длинного рассказа используй поле ниже: диктовка продолжится, пока не остановишь её.</p>
+ <label class="field-label" for="voiceText">Рассказать сразу о нескольких делах</label><textarea id="voiceText" rows="4" maxlength="5000" placeholder="Например: завтра позвонить клиенту. Потом отправить предложение. В пятницу встретиться с поставщиком в 15:00."></textarea>
+ <button type="button" class="secondary-btn" id="saveNarrativeBtn">Разобрать рассказ на поручения</button>
  <div class="form-grid"><div><label class="field-label" for="taskDate">Дата</label><input id="taskDate" type="date"></div><div><label class="field-label" for="taskTime">Время</label><input id="taskTime" type="time"></div></div>
  <label class="field-label" for="taskPriority">Приоритет</label><select id="taskPriority"><option value="medium">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select>
  <button type="submit" class="primary-btn" id="saveTaskBtn">Сохранить поручение</button>
@@ -47,5 +49,5 @@
  <div class="settings-actions"><button id="notifyBtn" class="secondary-btn" type="button">Включить уведомления</button><button id="installBtn" class="secondary-btn hidden" type="button">Установить на телефон</button><button id="export" class="secondary-btn" type="button">Экспортировать задачи</button><label class="secondary-btn import-label">Импортировать задачи<input id="import" type="file" accept="application/json"></label></div>
  </div></div>
 <script>window.addEventListener("error",e=>{const m=document.getElementById("message");if(m)m.textContent="Ошибка приложения: "+e.message});</script>
-<script src="./app.js?v=24"></script>
+<script src="./app.js?v=25"></script>
 </body></html>
