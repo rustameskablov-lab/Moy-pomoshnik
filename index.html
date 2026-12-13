@@ -11,31 +11,23 @@
  <button class="icon-btn" id="profileBtn" aria-label="Профиль и синхронизация"><span id="cloudDot" class="cloud-dot"></span> <span class="profile-letter">Р</span></button>
 </header>
 <main id="main">
-<section class="screen active" id="screen-home">
- <div class="welcome"><div><p class="eyebrow" id="greeting">ТВОЙ ДЕНЬ</p><h1>Всё под контролем.</h1><p class="subtle" id="todayLong"></p></div><div class="day-orb"><span id="todayNumber">13</span><small>ДЕНЬ</small></div></div>
- <div class="focus-card"><div class="focus-top"><span class="focus-label">ФОКУС ДНЯ</span><span class="live-pill"><i></i> ПЛАН</span></div><div class="focus-number" id="todayProgress">0 <small>/ 0</small></div><div class="progress-track"><span id="progressBar"></span></div><p id="focusCaption">Добавь первое поручение — начнём планировать.</p></div>
- <div class="section-heading"><div><p class="eyebrow">НА СЕГОДНЯ</p><h2>План дня</h2></div><button class="text-btn" data-go="today">Все задачи <span>→</span></button></div>
- <div id="homeTasks" class="task-list"></div>
- <div class="section-heading upcoming-heading"><div><p class="eyebrow">ДАЛЬШЕ ПО ПЛАНУ</p><h2>Ближайшие</h2></div></div>
- <div id="upcomingTasks" class="task-list compact-list"></div>
-</section>
-<section class="screen" id="screen-today"><div class="page-head"><p class="eyebrow">ТВОЙ ПЛАН</p><h1>Сегодня</h1><p class="subtle" id="todaySub"></p></div><div id="todayTasks" class="task-list"></div></section>
-<section class="screen" id="screen-active"><div class="page-head"><p class="eyebrow">В РАБОТЕ</p><h1>Активные задачи</h1><p class="subtle">Всё, что ещё предстоит сделать.</p></div><div class="filter-row"><button class="chip selected" data-active-filter="all">Все</button><button class="chip" data-active-filter="today">Сегодня</button><button class="chip" data-active-filter="week">7 дней</button><button class="chip" data-active-filter="later">Без даты</button></div><div id="activeTasks" class="task-list"></div></section>
-<section class="screen" id="screen-done"><div class="page-head"><p class="eyebrow">РЕЗУЛЬТАТ</p><h1>Выполнено</h1><p class="subtle">Твои завершённые дела.</p></div><div id="doneTasks" class="task-list"></div></section>
+<section class="screen" id="screen-tomorrow"><div class="page-head"><p class="eyebrow">СЛЕДУЮЩИЙ ДЕНЬ</p><h1>Завтра</h1><p class="subtle" id="tomorrowSub"></p></div><div id="tomorrowTasks" class="task-list"></div></section>
+<section class="screen" id="screen-week"><div class="page-head"><p class="eyebrow">ПЛАНИРОВАНИЕ</p><h1>Ближайшие 7 дней</h1><p class="subtle">Все задачи с сегодняшнего дня до конца недели.</p></div><div id="weekTasks" class="task-list"></div></section>
+<section class="screen" id="screen-status"><div class="page-head"><p class="eyebrow">КОНТРОЛЬ</p><h1>Статусы задач</h1><p class="subtle">Проверь, что в работе, что запланировано и что завершено.</p></div><div class="filter-row"><button class="chip selected" data-status-filter="active">Актуальные</button><button class="chip" data-status-filter="planned">Запланировано</button><button class="chip" data-status-filter="done">Выполнено</button><button class="chip" data-status-filter="overdue">Просрочено</button></div><div id="statusTasks" class="task-list"></div></section>
 <section class="screen" id="screen-all"><div class="page-head"><p class="eyebrow">ВСЯ ИСТОРИЯ</p><h1>Все задачи</h1><p class="subtle">Полный список поручений.</p></div><div class="search-wrap"><span>⌕</span><input id="search" placeholder="Найти задачу..."></div><div id="allTasks" class="task-list"></div></section>
 </main>
 <button class="add-fab" id="addBtn" aria-label="Добавить поручение"><span>＋</span></button>
 <nav class="bottom-nav" aria-label="Основная навигация">
- <button class="nav-item selected" data-screen="home"><span class="nav-icon">⌂</span><small>Главная</small></button>
- <button class="nav-item" data-screen="today"><span class="nav-icon">▦</span><small>Сегодня</small></button>
- <button class="nav-item" data-screen="active"><span class="nav-icon">◷</span><small>Активные</small><i id="activeBadge" class="nav-badge"></i></button>
- <button class="nav-item" data-screen="done"><span class="nav-icon">✓</span><small>Готово</small></button>
+ <button class="nav-item selected" data-screen="today"><span class="nav-icon">▦</span><small>Сегодня</small></button>
+ <button class="nav-item" data-screen="tomorrow"><span class="nav-icon">◷</span><small>Завтра</small></button>
+ <button class="nav-item" data-screen="week"><span class="nav-icon">▤</span><small>Неделя</small></button>
+ <button class="nav-item" data-screen="status"><span class="nav-icon">✓</span><small>Статусы</small></button>
  <button class="nav-item" data-screen="all"><span class="nav-icon">☷</span><small>Все</small></button>
 </nav>
 </div>
 <div class="modal-backdrop hidden" id="taskModal"><form class="modal-card" id="taskForm">
  <div class="modal-head"><div><p class="eyebrow">НОВОЕ ДЕЛО</p><h2>Добавить поручение</h2></div><button type="button" class="close-btn" data-close="taskModal">×</button></div>
- <label class="field-label" for="taskTitle">Что нужно сделать?</label><div class="title-input-wrap"><input id="taskTitle" maxlength="300" placeholder="Например: позвонить клиенту..." required><button type="button" id="voiceBtn" class="voice-btn" aria-label="Надиктовать поручение">🎙</button></div><p id="voiceStatus" class="hint">Можно напечатать или надиктовать голосом.</p>
+ <label class="field-label" for="taskTitle">Что нужно сделать?</label><div class="title-input-wrap"><input id="taskTitle" maxlength="300" placeholder="Например: позвонить клиенту..." required><button type="button" id="voiceBtn" class="voice-btn" aria-label="Надиктовать поручение">🎙</button></div><p id="voiceStatus" class="hint">Можно напечатать или надиктовать. Дату можно назвать в тексте: «в понедельник», «завтра».</p>
  <div class="form-grid"><div><label class="field-label" for="taskDate">Дата</label><input id="taskDate" type="date"></div><div><label class="field-label" for="taskTime">Время</label><input id="taskTime" type="time"></div></div>
  <label class="field-label" for="taskPriority">Приоритет</label><select id="taskPriority"><option value="medium">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select>
  <button type="submit" class="primary-btn" id="saveTaskBtn">Сохранить поручение</button>
@@ -50,5 +42,5 @@
  <div class="settings-actions"><button id="notifyBtn" class="secondary-btn" type="button">Включить уведомления</button><button id="installBtn" class="secondary-btn hidden" type="button">Установить на телефон</button><button id="export" class="secondary-btn" type="button">Экспортировать задачи</button><label class="secondary-btn import-label">Импортировать задачи<input id="import" type="file" accept="application/json"></label></div>
  </div></div>
 <script>window.addEventListener("error",e=>{const m=document.getElementById("message");if(m)m.textContent="Ошибка приложения: "+e.message});</script>
-<script src="./app.js?v=22"></script>
+<script src="./app.js?v=23"></script>
 </body></html>
