@@ -17,7 +17,7 @@ var sources=[
 ];
 function load(i){
  if(i>=sources.length){msg("Не удалось загрузить библиотеку Supabase с двух источников. Проверь интернет.");return}
- var s=document.createElement("script");s.src=sources[i];
+ var s=document.createElement("script");s.crossOrigin="anonymous";s.src=sources[i];
  s.onload=function(){
   if(!window.supabase||typeof window.supabase.createClient!=="function"){load(i+1);return}
   var a=document.createElement("script");a.src="./app.js?v=10";
