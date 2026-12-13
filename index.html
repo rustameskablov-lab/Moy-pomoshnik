@@ -5,4 +5,28 @@
 <section class="stats"><div><b id="active">0</b><span>Активных</span></div><div><b id="todayCount">0</b><span>На сегодня</span></div><div><b id="doneCount">0</b><span>Выполнено</span></div></section>
 <form id="form" class="panel"><input id="title" maxlength="300" placeholder="Новое поручение..." required><div class="fields"><input id="date" type="date"><input id="time" type="time"><select id="priority"><option value="medium">Обычный приоритет</option><option value="high">Высокий приоритет</option><option value="low">Низкий приоритет</option></select></div><button type="submit">Добавить поручение</button></form>
 <nav id="tabs"><button data-filter="today" class="active">Сегодня</button><button data-filter="tomorrow">Завтра</button><button data-filter="week">На неделе</button><button data-filter="later">Без даты</button><button data-filter="all">Все</button><button data-filter="done">Выполненные</button></nav>
-<div class="tools"><input id="search" placeholder="Поиск поручений..."><button id="export" class="light">Экспорт</button><label class="light import">Импорт<input id="import" type="file" accept="application/json"></label></div><section id="list"></section><p class="footnote">Поручения сохраняются на устройстве. После входа они синхронизируются с облаком и доступны на других устройствах.</p></main><script>(function(){var m=document.getElementById("message");function msg(t){if(m){m.textContent=t;m.style.color="#a33"}}window.addEventListener("error",function(e){msg("Ошибка JavaScript: "+(e.message||"неизвестная ошибка")+"; файл: "+(e.filename||"неизвестен")+"; строка: "+(e.lineno||"?"))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;msg("Ошибка запуска: "+(r&&r.message?r.message:String(r))) });msg("Загружаю приложение…");var sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];function load(i){if(i>=sources.length){msg("Не удалось загрузить модуль авторизации. Проверь интернет.");return}var s=document.createElement("script");s.src=sources[i];s.onload=function(){var a=document.createElement("script");a.src="./app.js?v=8";a.onload=function(){if(typeof window.__moyAuth!=="function")msg("Приложение загрузилось не полностью. Сообщи мне.")};a.onerror=function(){msg("Не загрузился файл приложения. Проверь соединение.")};document.body.appendChild(a)};s.onerror=function(){load(i+1)};document.head.appendChild(s)}load(0)})();</script></body></html>
+<div class="tools"><input id="search" placeholder="Поиск поручений..."><button id="export" class="light">Экспорт</button><label class="light import">Импорт<input id="import" type="file" accept="application/json"></label></div><section id="list"></section><p class="footnote">Поручения сохраняются на устройстве. После входа они синхронизируются с облаком и доступны на других устройствах.</p></main><script>(function(){
+var m=document.getElementById("message"),failed=false;
+function msg(t){if(m){m.textContent=t;m.style.color="#a33"}}
+window.addEventListener("error",function(e){failed=true;msg("Ошибка JavaScript: "+(e.message||"неизвестная ошибка")+"; файл: "+(e.filename||"?")+"; строка: "+(e.lineno||"?"))});
+window.addEventListener("unhandledrejection",function(e){failed=true;var r=e.reason;msg("Ошибка запуска: "+(r&&r.message?r.message:String(r)))});
+msg("Загружаю модуль авторизации…");
+var sources=[
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
+"https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+];
+function load(i){
+ if(i>=sources.length){msg("Не удалось загрузить библиотеку Supabase с двух источников. Проверь интернет.");return}
+ var s=document.createElement("script");s.src=sources[i];
+ s.onload=function(){
+  if(!window.supabase||typeof window.supabase.createClient!=="function"){load(i+1);return}
+  var a=document.createElement("script");a.src="./app.js?v=10";
+  a.onload=function(){setTimeout(function(){if(typeof window.__moyAuth!=="function"&&!failed)msg("Файл приложения выполнился, но функция входа не создана. Проверь ошибку JavaScript выше.")},100)};
+  a.onerror=function(){msg("Не удалось загрузить app.js. Проверь соединение.")};
+  document.body.appendChild(a)
+ };
+ s.onerror=function(){load(i+1)};
+ document.head.appendChild(s)
+}
+load(0)
+})();</script></body></html>
