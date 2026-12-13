@@ -1,4 +1,4 @@
-const SUPABASE_URL="https://bttzhdkjwzfopiigvbgm.supabase.co",KEY="sb_publishable-c-BM-RnR8f2CtcESXwKf7g_L4qrsywt",STORE="moy_pomoshnik_tasks_v2";
+const SUPABASE_URL="https://bttzhdkjwzfopiigvbgm.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0dHpoZGtqd3pmb3BpaWd2YmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTk4NDUsImV4cCI6MjExMjY3NTg0NX0.GB9_zvPHk6sfRdV6ULjiCgpM5NKeiCGeqUcrjVr27bw",STORE="moy_pomoshnik_tasks_v2";
 const AUTHSTORE="moy_pomoshnik_auth_v1";
 let session=null;
 try{session=JSON.parse(localStorage.getItem(AUTHSTORE)||"null")}catch{}
