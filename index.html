@@ -4,175 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
-<meta name="description" content="Личный ежедневник и управление поручениями.">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>МОЙ ПОМОЩНИК</title>
 <style>
-:root{--ink:#171717;--gold:#d8b96e;--paper:#f3f2ee;--muted:#777;--line:#e8e5de}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
-header{background:#111;color:var(--gold);padding:18px max(18px,calc((100% - 720px)/2));display:flex;justify-content:space-between;align-items:center;gap:10px}
-header b{font-size:18px;letter-spacing:.5px}header span{font-size:12px;color:#ddd}
-main{max-width:720px;margin:auto;padding:18px 16px 40px}h1{font-size:28px;margin:10px 0 16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.stats div{background:white;padding:12px;border-radius:14px;box-shadow:0 2px 8px #00000009}
-.stats b,.stats small{display:block}.stats b{font-size:24px}.stats small{color:var(--muted);font-size:12px}
-form#form,.panel{background:white;padding:14px;border-radius:16px;box-shadow:0 2px 8px #00000009}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fields .wide{grid-column:1/-1}
-input,select,button{font:inherit;padding:11px;border-radius:10px;border:1px solid #ddd;background:white;min-width:0}
-input:focus,select:focus{outline:2px solid #d8b96e;outline-offset:1px}
-button{cursor:pointer}button.primary{background:#171717;color:white;border:0;font-weight:600;width:100%;margin-top:9px}
-nav{display:flex;gap:7px;overflow:auto;margin:15px 0;padding-bottom:3px}nav button{white-space:nowrap;padding:9px 13px;font-size:13px}nav button.active{background:#171717;color:white;border-color:#171717}
-.toolbar{display:flex;gap:8px;align-items:center;margin:8px 0 12px}.toolbar input{flex:1;min-width:0}.smallbtn{font-size:12px;padding:8px 10px}
-.task{background:white;padding:13px;border-radius:14px;margin:8px 0;box-shadow:0 2px 8px #00000008}
-.tasktop{display:flex;gap:10px;align-items:flex-start}.task input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none}
-.tasktext{flex:1;overflow-wrap:anywhere;font-weight:550}.tasktext.done{text-decoration:line-through;color:#888}
-.meta{font-size:12px;color:var(--muted);margin:6px 0 0 30px;display:flex;gap:9px;flex-wrap:wrap}.priority{font-weight:650}.high{color:#a33}.medium{color:#9a6a00}.low{color:#55735c}
-.actions{display:flex;gap:7px;margin:10px 0 0 30px}.actions button{font-size:12px;padding:6px 10px}.delete{color:#9a3333}
-.empty{color:#777;padding:22px;text-align:center;background:#ffffff80;border-radius:14px}
-.footer{font-size:12px;color:#777;line-height:1.5;margin:18px 2px}
-dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,520px);box-shadow:0 15px 60px #0005}dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px;font-size:20px}.dialoggrid{display:grid;gap:9px}.dialogactions{display:flex;gap:8px;margin-top:12px}.dialogactions button{flex:1}
-@media(max-width:430px){.stats b{font-size:21px}.fields{grid-template-columns:1fr}.fields .wide{grid-column:auto}header{padding:16px}main{padding:14px 12px 32px}}
+*{box-sizing:border-box}body{margin:0;background:#f3f2ee;color:#191919;font-family:system-ui,-apple-system,sans-serif}
+header{background:#111;color:#d8b96e;padding:20px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:19px;letter-spacing:.5px}header span{font-size:12px;color:#ddd}
+main{max-width:680px;margin:auto;padding:18px}h1{font-size:29px;margin:12px 0 18px}
+.stats{display:flex;gap:10px;margin-bottom:16px}.stats div{background:white;padding:14px;border-radius:14px;flex:1;box-shadow:0 2px 8px #0000000b}
+.stats b,.stats small{display:block}.stats b{font-size:25px}.stats small{color:#777}
+form{display:grid;gap:9px;background:white;padding:14px;border-radius:16px}
+input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #ddd;background:white}
+form button{background:#171717;color:white;border:0;font-weight:600}
+nav{display:flex;gap:7px;overflow:auto;margin:16px 0}nav button{white-space:nowrap;padding:9px 13px}
+nav button.active{background:#171717;color:white}
+.task{display:flex;gap:10px;align-items:center;background:white;padding:13px;border-radius:13px;margin:8px 0}
+.task input{width:20px;height:20px}.task span{flex:1;overflow-wrap:anywhere}.task .done{text-decoration:line-through;color:#888}
+.task button{padding:5px 11px;color:#8b2525}.empty{color:#777;padding:18px;text-align:center}
+.note{font-size:12px;color:#777;margin-top:20px;line-height:1.5}
 </style>
 </head>
 <body>
 <header><b>МОЙ ПОМОЩНИК</b><span>Личный ежедневник</span></header>
 <main>
 <h1>Мой день</h1>
-<section class="panel" id="cloudPanel" style="margin-bottom:14px">
- <div id="cloudStatus" style="font-size:13px;color:#666;margin-bottom:8px">Облачная синхронизация: войди по электронной почте</div>
- <div id="authControls" style="display:grid;grid-template-columns:1fr auto;gap:8px">
-  <input id="authEmail" type="email" autocomplete="email" placeholder="Твоя электронная почта" style="min-width:0">
-  <button id="authButton" type="button">Войти</button>
- </div>
- <button id="signOut" type="button" style="display:none;margin-top:8px;padding:7px 10px;font-size:12px">Выйти из аккаунта</button>
-</section>
-<section class="stats"><div><b id="active">0</b><small>Активных</small></div><div><b id="todayCount">0</b><small>На сегодня</small></div><div><b id="done">0</b><small>Выполнено</small></div></section>
-<form id="form">
- <div class="fields">
-  <input class="wide" id="task" placeholder="Новое поручение..." required maxlength="300">
-  <input id="date" type="date" aria-label="Дата">
-  <input id="time" type="time" aria-label="Время">
-  <select id="priority"><option value="medium">Обычный приоритет</option><option value="high">Высокий приоритет</option><option value="low">Низкий приоритет</option></select>
- </div>
- <button class="primary">Добавить поручение</button>
-</form>
-<nav id="filters">
- <button data-filter="today" class="active">Сегодня</button><button data-filter="tomorrow">Завтра</button><button data-filter="week">На неделе</button><button data-filter="later">Без даты</button><button data-filter="all">Все</button><button data-filter="done">Выполнено</button>
-</nav>
-<div class="toolbar"><input id="search" placeholder="Поиск поручений..."><button class="smallbtn" id="export">Экспорт</button><button class="smallbtn" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+<section class="stats"><div><b id="active">0</b><small>Активных</small></div><div><b id="done">0</b><small>Выполнено</small></div></section>
+<form id="form"><input id="task" placeholder="Новое поручение..." required><select id="when"><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="later">Позже</option></select><button>Добавить поручение</button></form>
+<nav><button data-filter="today" class="active">Сегодня</button><button data-filter="tomorrow">Завтра</button><button data-filter="later">Позже</button><button data-filter="all">Все</button></nav>
 <div id="list"></div>
-<p class="footer">Поручения сохраняются в браузере на этом устройстве. Экспортируй резервную копию регулярно. Для синхронизации между устройствами потребуется отдельное защищённое облачное хранилище.</p>
+<p class="note">Данные сохраняются в памяти этого браузера на этом устройстве. Для переноса на другое устройство понадобится резервная копия или облачная синхронизация.</p>
 </main>
-<dialog id="editor">
- <h2>Изменить поручение</h2>
- <div class="dialoggrid">
-  <input id="editText" maxlength="300" placeholder="Текст поручения">
-  <input id="editDate" type="date">
-  <input id="editTime" type="time">
-  <select id="editPriority"><option value="medium">Обычный приоритет</option><option value="high">Высокий приоритет</option><option value="low">Низкий приоритет</option></select>
- </div>
- <div class="dialogactions"><button id="cancelEdit">Отмена</button><button class="primary" id="saveEdit">Сохранить</button></div>
-</dialog>
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+<script>
 const KEY='moy_pomoshnik_tasks_v1';
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const shift=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
-tasks=tasks.map(t=>({...t,date:t.date||(t.when==='today'?today():t.when==='tomorrow'?shift(1):''),time:t.time||'',priority:t.priority||'medium',done:!!t.done}));
-let filter='today', editingId=null;
-const el=id=>document.getElementById(id);
-function persist(){localStorage.setItem(KEY,JSON.stringify(tasks));draw();if(cloudUser)syncCloud()}
-function dateLabel(value){if(!value)return 'Без даты';if(value===today())return 'Сегодня';if(value===shift(1))return 'Завтра';return new Date(value+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
-function visible(t){if(t.deleted)return false;if(filter==='done')return t.done;if(filter==='all')return true;if(t.done)return false;if(filter==='today')return t.date===today();if(filter==='tomorrow')return t.date===shift(1);if(filter==='week')return !!t.date&&t.date>=today()&&t.date<=shift(7);if(filter==='later')return !t.date;return true}
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){tasks=[]}
+let filter='today';
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));draw()}
 function draw(){
- const active=tasks.filter(t=>!t.done&&!t.deleted);el('active').textContent=active.length;el('todayCount').textContent=active.filter(t=>t.date===today()).length;el('done').textContent=tasks.filter(t=>t.done&&!t.deleted).length;
- document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
- const q=el('search').value.trim().toLowerCase();const list=el('list');list.replaceChildren();
- const shown=tasks.filter(t=>visible(t)&&(!q||t.text.toLowerCase().includes(q))).sort((a,b)=>(a.done-b.done)||(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99')||({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority]));
- if(!shown.length){const p=document.createElement('div');p.className='empty';p.textContent='Поручений в этом разделе нет';list.append(p);return}
+ document.getElementById('active').textContent=tasks.filter(t=>!t.done).length;
+ document.getElementById('done').textContent=tasks.filter(t=>t.done).length;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ const list=document.getElementById('list');list.replaceChildren();
+ const shown=tasks.filter(t=>filter==='all'||t.when===filter);
+ if(!shown.length){const p=document.createElement('div');p.className='empty';p.textContent='Поручений пока нет';list.append(p);return}
  shown.forEach(t=>{
-  const card=document.createElement('article');card.className='task';
-  const top=document.createElement('div');top.className='tasktop';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.setAttribute('aria-label','Отметить выполнение');cb.addEventListener('change',()=>{t.done=cb.checked;persist()});
-  const text=document.createElement('div');text.className='tasktext'+(t.done?' done':'');text.textContent=t.text;
-  top.append(cb,text);card.append(top);
-  const meta=document.createElement('div');meta.className='meta';
-  const dt=document.createElement('span');dt.textContent=dateLabel(t.date)+(t.time?' · '+t.time:'');
-  const pr=document.createElement('span');pr.className='priority '+t.priority;pr.textContent=t.priority==='high'?'Высокий приоритет':t.priority==='low'?'Низкий приоритет':'Обычный приоритет';
-  meta.append(dt,pr);card.append(meta);
-  const actions=document.createElement('div');actions.className='actions';
-  const edit=document.createElement('button');edit.textContent='Изменить';edit.addEventListener('click',()=>openEditor(t));
-  const del=document.createElement('button');del.textContent='Удалить';del.className='delete';del.addEventListener('click',()=>{if(confirm('Удалить это поручение?')){t.deleted=true;persist()}});
-  actions.append(edit,del);card.append(actions);list.append(card);
+  const row=document.createElement('div');row.className='task';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','Отметить выполнение');
+  cb.addEventListener('change',()=>{t.done=cb.checked;save()});
+  const label=document.createElement('span');label.textContent=t.text;label.className=t.done?'done':'';
+  const del=document.createElement('button');del.textContent='Удалить';del.addEventListener('click',()=>{tasks=tasks.filter(x=>x.id!==t.id);save()});
+  row.append(cb,label,del);list.append(row);
  });
 }
-function openEditor(t){editingId=t.id;el('editText').value=t.text;el('editDate').value=t.date||'';el('editTime').value=t.time||'';el('editPriority').value=t.priority||'medium';el('editor').showModal()}
-el('form').addEventListener('submit',e=>{e.preventDefault();const text=el('task').value.trim();if(!text)return;tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text,date:el('date').value,time:el('time').value,priority:el('priority').value,done:false});el('task').value='';el('time').value='';el('priority').value='medium';persist()});
-el('filters').addEventListener('click',e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;draw()}});
-el('search').addEventListener('input',draw);
-el('cancelEdit').addEventListener('click',()=>el('editor').close());
-el('saveEdit').addEventListener('click',()=>{const t=tasks.find(x=>x.id===editingId);if(!t)return;const text=el('editText').value.trim();if(!text){alert('Введите текст поручения');return}Object.assign(t,{text,date:el('editDate').value,time:el('editTime').value,priority:el('editPriority').value});el('editor').close();persist()});
-el('export').addEventListener('click',()=>{const data=JSON.stringify({app:'МОЙ ПОМОЩНИК',version:2,exportedAt:new Date().toISOString(),tasks},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='moy-pomoshnik-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
-el('importBtn').addEventListener('click',()=>el('importFile').click());
-el('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.tasks;if(!Array.isArray(incoming))throw new Error('bad');if(!confirm('Импортировать '+incoming.length+' поручений? Существующие поручения будут сохранены, совпадающие ID заменятся.'))return;const map=new Map(tasks.map(t=>[t.id,t]));incoming.forEach((t,i)=>{if(t&&typeof t.text==='string'){const id=t.id||('import-'+Date.now()+'-'+i);map.set(id,{id,text:t.text,date:t.date||'',time:t.time||'',priority:t.priority||'medium',done:!!t.done})}});tasks=[...map.values()];persist();alert('Импорт завершён.')}catch(err){alert('Не удалось прочитать резервную копию.')}finally{e.target.value=''}});
-el('date').value=today();draw();
-
-const supabase=createClient('https://bttzhdkjwzfopiigvbgm.supabase.co','sb_publishable_c-BM-RnR8f2CtcESXwKf7g_L4qrsywt');
-let cloudUser=null, syncing=false;
-const cloudStatus=s=>{const n=el('cloudStatus');if(n)n.textContent=s};
-const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s||'');
-async function syncCloud(){
- if(!cloudUser||syncing)return;syncing=true;cloudStatus('Синхронизация…');
- try{
-  tasks.forEach(t=>{if(!isUuid(t.id))t.id=crypto.randomUUID();if(!t.updatedAt)t.updatedAt=new Date().toISOString()});
-  const {data:remote,error}=await supabase.from('tasks').select('*').order('created_at',{ascending:true});
-  if(error)throw error;
-  const byId=new Map(tasks.map(t=>[t.id,t]));
-  for(const r of (remote||[])){
-   const local=byId.get(r.id);
-   if(!local)byId.set(r.id,{id:r.id,text:r.title,date:r.due_date||'',time:(r.due_time||'').slice(0,5),priority:r.priority||'medium',done:!!r.is_done,deleted:!!r.is_deleted,updatedAt:r.updated_at});
-   else if(Date.parse(r.updated_at||0)>Date.parse(local.updatedAt||0))Object.assign(local,{text:r.title,date:r.due_date||'',time:(r.due_time||'').slice(0,5),priority:r.priority||'medium',done:!!r.is_done,deleted:!!r.is_deleted,updatedAt:r.updated_at});
-  }
-  tasks=[...byId.values()];
-  const payload=tasks.map(t=>({id:t.id,user_id:cloudUser.id,title:t.text,due_date:t.date||null,due_time:t.time||null,priority:t.priority||'medium',is_done:!!t.done,is_deleted:!!t.deleted,completed_at:t.done?(t.completedAt||new Date().toISOString()):null,source:'app',updated_at:t.updatedAt||new Date().toISOString()}));
-  if(payload.length){const {error:upsertError}=await supabase.from('tasks').upsert(payload,{onConflict:'id'});if(upsertError)throw upsertError;}
-  localStorage.setItem(KEY,JSON.stringify(tasks));draw();cloudStatus('Облако подключено · синхронизировано');
- }catch(e){console.error(e);cloudStatus('Ошибка синхронизации: '+(e.message||'проверь подключение'));}finally{syncing=false;}
-}
-let authNextAllowedAt=0, authCooldownTimer=null;
-function startAuthCooldown(seconds){
- const button=el('authButton');authNextAllowedAt=Date.now()+seconds*1000;
- button.disabled=true;
- const tick=()=>{
-  const left=Math.max(0,Math.ceil((authNextAllowedAt-Date.now())/1000));
-  if(left){button.textContent='Подождите '+left+' с';}
-  else{button.disabled=false;button.textContent='Войти';clearInterval(authCooldownTimer);authCooldownTimer=null;}
- };
- tick();if(authCooldownTimer)clearInterval(authCooldownTimer);authCooldownTimer=setInterval(tick,1000);
-}
-el('authButton').addEventListener('click',async()=>{
- const email=el('authEmail').value.trim();if(!email){cloudStatus('Введи электронную почту.');return;}
- if(Date.now()<authNextAllowedAt)return;
- const button=el('authButton');button.disabled=true;
- cloudStatus('Отправляю ссылку для входа…');
- const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
- if(error){cloudStatus('Почтовый лимит Supabase: '+error.message+'. Не нажимай повторно, пока не истечёт пауза.');startAuthCooldown(60);}
- else{cloudStatus('Письмо отправлено. Открой ссылку из письма на этом устройстве.');startAuthCooldown(60);}
+document.getElementById('form').addEventListener('submit',e=>{
+ e.preventDefault();const input=document.getElementById('task');const value=input.value.trim();if(!value)return;
+ tasks.push({id:String(Date.now())+Math.random().toString(16).slice(2),text:value,when:document.getElementById('when').value,done:false});
+ input.value='';save();
 });
-el('signOut').addEventListener('click',async()=>{await supabase.auth.signOut()});
-async function applySession(session){
- cloudUser=session?.user||null;
- el('authControls').style.display=cloudUser?'none':'grid';
- el('signOut').style.display=cloudUser?'inline-block':'none';
- if(cloudUser){cloudStatus('Вход выполнен: '+cloudUser.email);await syncCloud()}else cloudStatus('Облачная синхронизация: войди по электронной почте');
-}
-window.addEventListener('tasks-updated',()=>{if(cloudUser)syncCloud()});
-const {data:{session}}=await supabase.auth.getSession();
-await applySession(session);
-supabase.auth.onAuthStateChange((_event,newSession)=>{setTimeout(()=>applySession(newSession),0)});
-
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+document.querySelector('nav').addEventListener('click',e=>{const f=e.target.dataset.filter;if(f){filter=f;draw()}});
+draw();
 </script>
 </body>
 </html>
