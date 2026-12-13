@@ -1,8 +1,54 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><meta name="description" content="Персональный ежедневник МОЙ ПОМОЩНИК"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>МОЙ ПОМОЩНИК</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><b>МОЙ ПОМОЩНИК</b><span>Личный ежедневник</span></header><main><h1>Мой день</h1>
-<section class="panel" id="auth"><p id="authStatus">Облачная синхронизация: войди по электронной почте</p><div class="authrow"><input id="email" type="email" placeholder="Электронная почта" autocomplete="email"><input id="password" type="password" placeholder="Пароль от 8 символов" autocomplete="current-password"></div><div class="authrow"><button id="login">Войти</button><button id="signup" class="light">Создать аккаунт</button><button id="logout" class="light hidden">Выйти</button><button id="forgot" type="button" class="light">Забыли пароль?</button></div><small id="message"></small><div id="passwordReset" class="hidden"><p>Восстановление доступа</p><input id="newPassword" type="password" placeholder="Новый пароль — от 8 символов" autocomplete="new-password"><button id="saveNewPassword" type="button">Сохранить новый пароль</button></div></section>
-<section class="stats" id="stats"><button type="button" class="stat-card" data-filter="active"><b id="active">0</b><span>Активных</span></button><button type="button" class="stat-card" data-filter="today"><b id="todayCount">0</b><span>На сегодня</span></button><button type="button" class="stat-card" data-filter="done"><b id="doneCount">0</b><span>Выполнено</span></button></section>
-<form id="form" class="panel"><input id="title" maxlength="300" placeholder="Новое поручение..." required><div class="fields"><input id="date" type="date"><input id="time" type="time"><select id="priority"><option value="medium">Обычный приоритет</option><option value="high">Высокий приоритет</option><option value="low">Низкий приоритет</option></select></div><button type="submit">Добавить поручение</button></form>
-<nav id="tabs"><button data-filter="today" class="active">Сегодня</button><button data-filter="tomorrow">Завтра</button><button data-filter="week">На неделе</button><button data-filter="later">Без даты</button><button data-filter="all">Все</button><button data-filter="done">Выполненные</button></nav>
-<div class="tools"><input id="search" placeholder="Поиск поручений..."><button id="export" class="light">Экспорт</button><label class="light import">Импорт<input id="import" type="file" accept="application/json"></label></div><section id="list"></section><p class="footnote">Поручения сохраняются на устройстве. После входа они синхронизируются с облаком и доступны на других устройствах.</p></main><script>window.addEventListener("error",function(e){var m=document.getElementById("message");if(m)m.textContent="Ошибка запуска: "+(e.message||"неизвестная ошибка")+" ("+(e.lineno||"?")+")"});</script><script src="./app.js?v=21" onerror="document.getElementById('message').textContent='Не удалось загрузить приложение. Обнови страницу.'"></script></body></html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="Личный помощник — задачи, планы и напоминания">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>МОЙ ПОМОЩНИК</title><link rel="stylesheet" href="./style.css">
+</head><body>
+<div class="app-shell">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">М</div><div><b>МОЙ ПОМОЩНИК</b><small id="dateLabel">ТВОЙ ЛИЧНЫЙ ПЛАНЕР</small></div></div>
+ <button class="icon-btn" id="profileBtn" aria-label="Профиль и синхронизация"><span id="cloudDot" class="cloud-dot"></span> <span class="profile-letter">Р</span></button>
+</header>
+<main id="main">
+<section class="screen active" id="screen-home">
+ <div class="welcome"><div><p class="eyebrow" id="greeting">ТВОЙ ДЕНЬ</p><h1>Всё под контролем.</h1><p class="subtle" id="todayLong"></p></div><div class="day-orb"><span id="todayNumber">13</span><small>ДЕНЬ</small></div></div>
+ <div class="focus-card"><div class="focus-top"><span class="focus-label">ФОКУС ДНЯ</span><span class="live-pill"><i></i> ПЛАН</span></div><div class="focus-number" id="todayProgress">0 <small>/ 0</small></div><div class="progress-track"><span id="progressBar"></span></div><p id="focusCaption">Добавь первое поручение — начнём планировать.</p></div>
+ <div class="section-heading"><div><p class="eyebrow">НА СЕГОДНЯ</p><h2>План дня</h2></div><button class="text-btn" data-go="today">Все задачи <span>→</span></button></div>
+ <div id="homeTasks" class="task-list"></div>
+ <div class="section-heading upcoming-heading"><div><p class="eyebrow">ДАЛЬШЕ ПО ПЛАНУ</p><h2>Ближайшие</h2></div></div>
+ <div id="upcomingTasks" class="task-list compact-list"></div>
+</section>
+<section class="screen" id="screen-today"><div class="page-head"><p class="eyebrow">ТВОЙ ПЛАН</p><h1>Сегодня</h1><p class="subtle" id="todaySub"></p></div><div id="todayTasks" class="task-list"></div></section>
+<section class="screen" id="screen-active"><div class="page-head"><p class="eyebrow">В РАБОТЕ</p><h1>Активные задачи</h1><p class="subtle">Всё, что ещё предстоит сделать.</p></div><div class="filter-row"><button class="chip selected" data-active-filter="all">Все</button><button class="chip" data-active-filter="today">Сегодня</button><button class="chip" data-active-filter="week">7 дней</button><button class="chip" data-active-filter="later">Без даты</button></div><div id="activeTasks" class="task-list"></div></section>
+<section class="screen" id="screen-done"><div class="page-head"><p class="eyebrow">РЕЗУЛЬТАТ</p><h1>Выполнено</h1><p class="subtle">Твои завершённые дела.</p></div><div id="doneTasks" class="task-list"></div></section>
+<section class="screen" id="screen-all"><div class="page-head"><p class="eyebrow">ВСЯ ИСТОРИЯ</p><h1>Все задачи</h1><p class="subtle">Полный список поручений.</p></div><div class="search-wrap"><span>⌕</span><input id="search" placeholder="Найти задачу..."></div><div id="allTasks" class="task-list"></div></section>
+</main>
+<button class="add-fab" id="addBtn" aria-label="Добавить поручение"><span>＋</span></button>
+<nav class="bottom-nav" aria-label="Основная навигация">
+ <button class="nav-item selected" data-screen="home"><span class="nav-icon">⌂</span><small>Главная</small></button>
+ <button class="nav-item" data-screen="today"><span class="nav-icon">▦</span><small>Сегодня</small></button>
+ <button class="nav-item" data-screen="active"><span class="nav-icon">◷</span><small>Активные</small><i id="activeBadge" class="nav-badge"></i></button>
+ <button class="nav-item" data-screen="done"><span class="nav-icon">✓</span><small>Готово</small></button>
+ <button class="nav-item" data-screen="all"><span class="nav-icon">☷</span><small>Все</small></button>
+</nav>
+</div>
+<div class="modal-backdrop hidden" id="taskModal"><form class="modal-card" id="taskForm">
+ <div class="modal-head"><div><p class="eyebrow">НОВОЕ ДЕЛО</p><h2>Добавить поручение</h2></div><button type="button" class="close-btn" data-close="taskModal">×</button></div>
+ <label class="field-label" for="taskTitle">Что нужно сделать?</label><div class="title-input-wrap"><input id="taskTitle" maxlength="300" placeholder="Например: позвонить клиенту..." required><button type="button" id="voiceBtn" class="voice-btn" aria-label="Надиктовать поручение">🎙</button></div><p id="voiceStatus" class="hint">Можно напечатать или надиктовать голосом.</p>
+ <div class="form-grid"><div><label class="field-label" for="taskDate">Дата</label><input id="taskDate" type="date"></div><div><label class="field-label" for="taskTime">Время</label><input id="taskTime" type="time"></div></div>
+ <label class="field-label" for="taskPriority">Приоритет</label><select id="taskPriority"><option value="medium">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select>
+ <button type="submit" class="primary-btn" id="saveTaskBtn">Сохранить поручение</button>
+ </form></div>
+<div class="modal-backdrop hidden" id="profileModal"><div class="modal-card">
+ <div class="modal-head"><div><p class="eyebrow">АККАУНТ</p><h2>Синхронизация</h2></div><button type="button" class="close-btn" data-close="profileModal">×</button></div>
+ <p id="authStatus" class="subtle">Данные хранятся на устройстве. Войди, чтобы синхронизировать их.</p>
+ <div id="authFields"><label class="field-label" for="email">Электронная почта</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email"><label class="field-label" for="password">Пароль</label><input id="password" type="password" placeholder="Не менее 8 символов" autocomplete="current-password"><div class="button-row"><button id="login" class="primary-btn" type="button">Войти</button><button id="signup" class="secondary-btn" type="button">Регистрация</button></div><button id="forgot" class="link-btn" type="button">Забыли пароль?</button></div>
+ <button id="logout" class="secondary-btn hidden" type="button">Выйти из аккаунта</button>
+ <div id="passwordReset" class="hidden"><label class="field-label" for="newPassword">Новый пароль</label><input id="newPassword" type="password" placeholder="Не менее 8 символов"><button id="saveNewPassword" class="primary-btn" type="button">Сохранить пароль</button></div>
+ <p id="message" class="status-message" role="status"></p>
+ <div class="settings-actions"><button id="notifyBtn" class="secondary-btn" type="button">Включить уведомления</button><button id="installBtn" class="secondary-btn hidden" type="button">Установить на телефон</button><button id="export" class="secondary-btn" type="button">Экспортировать задачи</button><label class="secondary-btn import-label">Импортировать задачи<input id="import" type="file" accept="application/json"></label></div>
+ </div></div>
+<script>window.addEventListener("error",e=>{const m=document.getElementById("message");if(m)m.textContent="Ошибка приложения: "+e.message});</script>
+<script src="./app.js?v=22"></script>
+</body></html>
