@@ -41,26 +41,30 @@ $("saveNewPassword").onclick=async()=>{const p=$("newPassword").value;if(p.lengt
 (function(){const p=new URLSearchParams(location.hash.slice(1));if(p.get("type")==="recovery"&&p.get("access_token")){session={access_token:p.get("access_token"),refresh_token:p.get("refresh_token")||null};localStorage.setItem(AUTHSTORE,JSON.stringify(session));$("passwordReset").classList.remove("hidden");openModal("profileModal");say("Ссылка подтверждена. Придумай новый пароль.")}})();
 let activeRecognition=null,voiceFinalText="";
 function setVoiceStatus(s){$("voiceStatus").textContent=s}
-function stopVoice(){if(activeRecognition){try{activeRecognition.stop()}catch{};}}
+function stopVoice(){if(activeRecognition){try{activeRecognition.stop()}catch{}}}
+function cleanSpeechText(s){
+ return s.replace(/\\s+/g," ").replace(/\\b([\\p{L}\\p{N}]+)(\\s+\\1\\b)+/giu,"$1").trim();
+}
 $("voiceBtn").onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){setVoiceStatus("Голосовой ввод не поддерживается. Используй микрофон Gboard или введи текст.");return}
+ if(!SR){setVoiceStatus("Голосовой ввод не поддерживается. Используй микрофон клавиатуры Gboard.");return}
  if(activeRecognition){stopVoice();return}
- voiceFinalText=$("voiceText").value.trim();
  const rec=new SR();activeRecognition=rec;rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
- rec.onstart=()=>{$("voiceBtn").classList.add("listening");$("voiceBtn").textContent="■";setVoiceStatus("Слушаю непрерывно. Нажми ■, когда закончишь.");};
+ rec.onstart=()=>{$("voiceBtn").classList.add("listening");$("voiceBtn").textContent="■";setVoiceStatus("Слушаю. Говори короткими фразами, делая паузы. Нажми ■, когда закончишь.");};
  rec.onresult=e=>{
-  let interim="";
-  for(let i=e.resultIndex;i<e.results.length;i++){
-   const part=e.results[i][0].transcript;
-   if(e.results[i].isFinal)voiceFinalText+=(voiceFinalText?" ":"")+part;
-   else interim+=part;
+  const finals=[],interims=[];
+  for(let i=0;i<e.results.length;i++){
+   const item=e.results[i],part=item[0]&&item[0].transcript||"";
+   if(item.isFinal){if(part.trim())finals.push(part.trim())}
+   else if(part.trim())interims.push(part.trim());
   }
-  $("voiceText").value=(voiceFinalText+(interim?" "+interim:"")).trim();
-  setVoiceStatus(interim?"Распознаю…":"Фраза записана. Можно продолжать говорить.");
+  // Rebuild from the browser's complete result list instead of appending event fragments.
+  voiceFinalText=cleanSpeechText(finals.join(" "));
+  $("voiceText").value=cleanSpeechText(voiceFinalText+(interims.length?" "+interims.join(" "):""));
+  setVoiceStatus(interims.length?"Распознаю речь…":"Фраза распознана. Продолжай или останови диктовку.");
  };
- rec.onerror=e=>{setVoiceStatus("Ошибка распознавания: "+e.error+". Уже распознанный текст сохранён.");};
- rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;$("voiceBtn").classList.remove("listening");$("voiceBtn").textContent="🎙";voiceFinalText=$("voiceText").value.trim();if(voiceFinalText)setVoiceStatus("Диктовка остановлена. Проверь текст и нажми «Разобрать рассказ».");};
+ rec.onerror=e=>{setVoiceStatus("Ошибка распознавания: "+e.error+". Сохрани уже распознанный текст или попробуй микрофон Gboard.");};
+ rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;$("voiceBtn").classList.remove("listening");$("voiceBtn").textContent="🎙";voiceFinalText=cleanSpeechText($("voiceText").value);$("voiceText").value=voiceFinalText;if(voiceFinalText)setVoiceStatus("Диктовка остановлена. Проверь текст перед разбором.");};
  try{rec.start()}catch(e){activeRecognition=null;setVoiceStatus("Не удалось включить микрофон: "+e.message)}
 };
 $("voiceText").addEventListener("input",()=>{voiceFinalText=$("voiceText").value});
