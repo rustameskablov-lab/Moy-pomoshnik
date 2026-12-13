@@ -1,7 +1,30 @@
 const SUPABASE_URL="https://bttzhdkjwzfopiigvbgm.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0dHpoZGtqd3pmb3BpaWd2YmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTk4NDUsImV4cCI6MjExMjY3NTg0NX0.GB9_zvPHk6sfRdV6ULjiCgpM5NKeiCGeqUcrjVr27bw",STORE="moy_pomoshnik_tasks_v2",AUTHSTORE="moy_pomoshnik_auth_v1";
 let session=null;try{session=JSON.parse(localStorage.getItem(AUTHSTORE)||"null")}catch{}
 const headers=()=>({apikey:KEY,Authorization:"Bearer "+(session&&session.access_token||KEY),"Content-Type":"application/json"});
-async function api(path,opts={}){try{const r=await fetch(SUPABASE_URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});const t=await r.text();let data=null;try{data=t?JSON.parse(t):null}catch{data=t}if(!r.ok)return{data:null,error:{message:data&&(data.msg||data.message||data.error_description)||String(t||r.status)}};return{data,error:null}}catch(e){return{data:null,error:{message:e.message||"Нет соединения"}}}}
+function persistSession(next){session=next||null;if(session)localStorage.setItem(AUTHSTORE,JSON.stringify(session));else localStorage.removeItem(AUTHSTORE)}
+async function refreshSession(){
+ if(!session||!session.refresh_token)return false;
+ try{
+  const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||!data||!data.access_token)return false;
+  persistSession(data);return true;
+ }catch{return false}
+}
+async function api(path,opts={}){
+ try{
+  const send=()=>fetch(SUPABASE_URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});
+  let r=await send();
+  if(r.status===401&&session&&session.refresh_token&&!path.startsWith("/auth/v1/token")){
+   const refreshed=await refreshSession();
+   if(refreshed)r=await send();
+   else return{data:null,error:{message:"Сессия истекла. Нажми «Выйти из аккаунта» и войди снова — задачи в облаке не удалятся."}};
+  }
+  const t=await r.text();let data=null;try{data=t?JSON.parse(t):null}catch{data=t}
+  if(!r.ok)return{data:null,error:{message:data&&(data.msg||data.message||data.error_description)||String(t||r.status)}};
+  return{data,error:null};
+ }catch(e){return{data:null,error:{message:e.message||"Нет соединения"}}}
+}
 const db={auth:{async getSession(){return{data:{session}}},async signInWithPassword({email,password}){const r=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});if(!r.error){session=r.data;localStorage.setItem(AUTHSTORE,JSON.stringify(session))}return{data:{user:r.data&&r.data.user,session:r.data},error:r.error}},async signUp({email,password}){const r=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password})});if(!r.error&&r.data&&r.data.access_token){session=r.data;localStorage.setItem(AUTHSTORE,JSON.stringify(session))}return{data:{user:r.data&&r.data.user,session:r.data&&r.data.access_token?r.data:null},error:r.error}},async signOut(){if(session&&session.access_token)await api("/auth/v1/logout",{method:"POST"});session=null;localStorage.removeItem(AUTHSTORE);return{error:null}}},from(table){let method="GET",cols="*",filters=[],orderBy="",body=null,prefer="";const q={select(v){cols=v;return q},eq(k,v){filters.push([k,"eq."+v]);return q},order(k,o={}){orderBy=k+"."+(o.ascending===false?"desc":"asc")+(o.nullsFirst?".nullsfirst":".nullslast");return q},upsert(rows){method="POST";body=rows;prefer="resolution=merge-duplicates,return=minimal";return q},delete(){method="DELETE";prefer="return=minimal";return q},then(resolve,reject){const p=(async()=>{const params=new URLSearchParams();if(method==="GET")params.set("select",cols);filters.forEach(([k,v])=>params.append(k,v));if(orderBy)params.set("order",orderBy);return api("/rest/v1/"+table+"?"+params.toString(),{method,body:body?JSON.stringify(body):undefined,headers:prefer?{Prefer:prefer}:undefined})})();return p.then(resolve,reject)}};return q}};
 const $=id=>document.getElementById(id),iso=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day},today=()=>iso(new Date()),tomorrow=()=>iso(new Date(Date.now()+86400000)),uid=()=>crypto.randomUUID();
 const seed=[{title:"Напомнить Уктаму купить молнии",due_date:today(),due_time:"08:00",priority:"high",is_done:true},{title:"Заехать на работу, напечатать 10 свитшотов для Тимура и забрать готовые изделия в машину",due_date:today(),due_time:"14:00",priority:"high",is_done:false},{title:"Встреча с представителем Госкомимущества",due_date:tomorrow(),due_time:"09:00",priority:"high",is_done:false},{title:"Поездка в центральный городской МИБ: выяснить вопросы и получить документы",due_date:tomorrow(),due_time:"10:30",priority:"high",is_done:false},{title:"Отправить документы МИБ в ChatGPT для анализа и подготовки юридической стратегии",due_date:null,due_time:null,priority:"high",is_done:false}];
