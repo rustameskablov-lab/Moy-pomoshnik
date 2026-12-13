@@ -3,3 +3,5 @@
 
 /* v23: clear day-first navigation */
 .page-head h1{font-size:32px}.bottom-nav .nav-item{min-width:0}.bottom-nav .nav-item small{font-size:10px}.screen.active{min-height:60vh}
+
+.screen.active{display:block}.page-head{margin-top:8px}.focus-card{margin-top:12px}.task-list{margin-top:12px}
